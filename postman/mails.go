@@ -6,10 +6,10 @@ type MailType struct {
 }
 
 var AllMails = []MailType{
-	{JournalTitle: "Автолавер", InStock: 20},
-	{JournalTitle: "Все для дома", InStock: 50},
-	{JournalTitle: "В мире моды", InStock: 66},
-	{JournalTitle: "Новости", InStock: 100},
+	{JournalTitle: "Автолавер", InStock: 10},
+	{JournalTitle: "Все для дома", InStock: 8},
+	{JournalTitle: "В мире моды", InStock: 15},
+	{JournalTitle: "Новости", InStock: 6},
 	{JournalTitle: "Музыка", InStock: 10},
-	{JournalTitle: "Games", InStock: 35},
+	{JournalTitle: "Games", InStock: 3},
 }

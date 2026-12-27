@@ -60,22 +60,22 @@ func minerWork(
 	for {
 		select {
 		case <-ctx.Done():
-			fmt.Println("Я шахтер/ша", m.Name, ". Мой рабочий день окончен!")
+			fmt.Println(m.Name, "закончил/а рабочий день!")
 			return
 		default:
-			fmt.Println("Я шахтер/ша", m.Name, ". Я начал/а добывать уголь")
+			fmt.Println(m.Name, "начал/а добывать уголь")
 			time.Sleep(1 * time.Second)
 			timeWasGone++
 			var amount int
 			if timeWasGone <= m.PeriodMaxActivity {
 				amount = m.MaxPowder
-				fmt.Println("Я шахтер/ша", m.Name, ". Я добыл/а", m.MaxPowder, "угля")
+				fmt.Println(m.Name, "добыл/а", m.MaxPowder, "угля")
 			} else {
 				amount = m.LowPowder
-				fmt.Println("Я шахтер/ша", m.Name, ". Я добыл/а", m.LowPowder, "угля")
+				fmt.Println(m.Name, "добыл/а", m.LowPowder, "угля")
 			}
 			transfer <- amount
-			fmt.Println("Я шахтер/ша", m.Name, ". Я передал/а", amount, "угля")
+			fmt.Println(m.Name, "передал/а", amount, "угля")
 		}
 
 	}
