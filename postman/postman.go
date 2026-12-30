@@ -11,6 +11,12 @@ type Postman struct {
 	Name string
 }
 
+type PostmanResult struct {
+	MailsSum           int           //сколько писем разнес каждый
+	MailsType          []string      //какие типы пичем разнес почтальон
+	PoctmanWorkingTime time.Duration //сколько он проработал в день
+}
+
 var AllPostmen = []Postman{
 	{Name: "Печкин"},
 	{Name: "Зиля"},

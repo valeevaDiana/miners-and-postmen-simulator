@@ -14,6 +14,13 @@ type Miner struct { //
 	LowPowder         int    //какая активность после прошествия времени наилучшей активности (когда шахтер устал)
 }
 
+type MinerResult struct { //для отчета
+	Name             string
+	CoalSum          int           //сколько собрал шахтер
+	MinerWorkingTime time.Duration //сколько он отработал
+	MidPower         float64       //средняя производительность шахтера
+}
+
 var AllMiners = map[string]Miner{ //делаем мапу ключ - имя, значение - Miner
 	"Миша": {
 		Name:              "Миша",
@@ -49,18 +56,29 @@ var AllMiners = map[string]Miner{ //делаем мапу ключ - имя, з�
 
 // функция которая описывает поведение конкретного шахтера
 func minerWork(
-	transfer chan<- int,
+	coalTransfer chan<- int,
+	resultTransfer chan<- MinerResult,
 	ctx context.Context,
 	wg *sync.WaitGroup,
 	m Miner,
 ) {
 	defer wg.Done()
 
+	startTime := time.Now()
+	var coalSum int
+	var workingTime time.Duration
+	var midPower float64
+
 	timeWasGone := 0 //сколько прошло времени
 	for {
 		select {
 		case <-ctx.Done():
 			fmt.Println(m.Name, "закончил/а рабочий день!")
+			workingTime = time.Since(startTime)
+			if workingTime.Seconds() > 0 {
+				midPower = float64(coalSum) / workingTime.Seconds()
+			}
+			resultTransfer <- MinerResult{m.Name, coalSum, workingTime, midPower}
 			return
 		default:
 			fmt.Println(m.Name, "начал/а добывать уголь")
@@ -74,8 +92,20 @@ func minerWork(
 				amount = m.LowPowder
 				fmt.Println(m.Name, "добыл/а", m.LowPowder, "угля")
 			}
-			transfer <- amount
-			fmt.Println(m.Name, "передал/а", amount, "угля")
+			select {
+			case coalTransfer <- amount:
+				coalSum += amount
+				fmt.Println(m.Name, "передал/а", amount, "угля")
+			case <-ctx.Done():
+				fmt.Println(m.Name, "закончил/а рабочий день!")
+				workingTime = time.Since(startTime)
+				if workingTime.Seconds() > 0 {
+					midPower = float64(coalSum) / workingTime.Seconds()
+				}
+				resultTransfer <- MinerResult{m.Name, coalSum, workingTime, midPower}
+				return
+			}
+
 		}
 
 	}
