@@ -5,20 +5,20 @@ import (
 	"sync"
 )
 
-func PostmenDelivery(ctx context.Context, mailsSlice []MailType) <-chan string {
+func PostmenDelivery(ctx context.Context, mailsSlice []MailType) <-chan PostmanResult {
 	wg := &sync.WaitGroup{}
-	postmenDeliveryTransfer := make(chan string)
+	postmanResultTransfer := make(chan PostmanResult, len(mailsSlice))
 
-	for i := range AllMails {
+	for i := range mailsSlice {
 		index := i % len(AllPostmen)
 		wg.Add(1)
-		go postmanWork(postmenDeliveryTransfer, ctx, wg, AllPostmen[index], &AllMails[i])
+		go postmanWork(postmanResultTransfer, ctx, wg, AllPostmen[index], &AllMails[i])
 	}
 
 	go func() {
 		wg.Wait()
-		close(postmenDeliveryTransfer)
+		close(postmanResultTransfer)
 	}()
 
-	return postmenDeliveryTransfer
+	return postmanResultTransfer
 }

@@ -28,8 +28,8 @@ var AllMiners = map[string]Miner{ //делаем мапу ключ - имя, з�
 		PeriodMaxActivity: 5,
 		LowPowder:         10,
 	},
-	"Вася": {
-		Name:              "Вася",
+	"Стёпа": {
+		Name:              "Стёпа",
 		MaxPowder:         50,
 		PeriodMaxActivity: 4,
 		LowPowder:         40,

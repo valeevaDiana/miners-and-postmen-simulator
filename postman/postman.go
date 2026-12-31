@@ -12,9 +12,10 @@ type Postman struct {
 }
 
 type PostmanResult struct {
+	Name               string
 	MailsSum           int           //сколько писем разнес каждый
-	MailsType          []string      //какие типы пичем разнес почтальон
-	PoctmanWorkingTime time.Duration //сколько он проработал в день
+	MailsType          []string      //какие типы писем разнес почтальон
+	PostmanWorkingTime time.Duration //сколько он проработал в день
 }
 
 var AllPostmen = []Postman{
@@ -27,7 +28,7 @@ var AllPostmen = []Postman{
 var mtx sync.Mutex
 
 func postmanWork(
-	transfer chan<- string,
+	resultTransfer chan<- PostmanResult,
 	ctx context.Context,
 	wg *sync.WaitGroup,
 	p Postman,
@@ -35,16 +36,23 @@ func postmanWork(
 ) {
 	defer wg.Done()
 
+	startTime := time.Now()
+	var mails int
+	var workingTime time.Duration
 	for {
 		select {
 		case <-ctx.Done():
 			fmt.Println(p.Name, "закончил/а рабочий день!")
+			workingTime = time.Since(startTime)
+			resultTransfer <- PostmanResult{p.Name, mails, []string{mail.JournalTitle}, workingTime}
 			return
 		default:
 			mtx.Lock()
 			if mail.InStock <= 0 {
 				fmt.Println(p.Name, "закончил/а разносить письма", mail.JournalTitle)
 				mtx.Unlock()
+				workingTime = time.Since(startTime)
+				resultTransfer <- PostmanResult{p.Name, mails, []string{mail.JournalTitle}, workingTime}
 				return
 			}
 
@@ -55,15 +63,9 @@ func postmanWork(
 
 			mtx.Lock()
 			mail.InStock--
+			mails++
 			fmt.Println(p.Name, "донес/ла письмо", mail.JournalTitle, "до почты. В наличии осталось", mail.InStock, "писем")
 			mtx.Unlock()
-
-			select {
-			case transfer <- mail.JournalTitle:
-			case <-ctx.Done():
-				fmt.Println(p.Name, "закончил/а рабочий день!")
-				return
-			}
 		}
 	}
 
