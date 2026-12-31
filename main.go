@@ -12,22 +12,6 @@ import (
 	"time"
 )
 
-//отчет:
-//шахтеры:
-//для  шахтера:
-//	сколько угля добыли всего
-//	сколько шахтер добыл угля
-//	сколько проработал
-//	какая средняя производительность в секунду
-//	рейтинг по колву угля
-
-//для почтальона
-//	сколько всего писем разнесли
-//	сколько каждый разнес писем суммарно
-//	какие типы писем он разнес
-//	сколько он проработал за день
-//	рейтинг по колву разнесенных писем
-
 func main() {
 	reportFile, err := os.Create("Report.txt") //файл для отчета
 	if err != nil {
@@ -75,8 +59,8 @@ func main() {
 	}
 
 	fmt.Fprintln(reportFile, "\n\tОТЧЕТ: ПОЧТАЛЬОНЫ")
-	fmt.Fprintln(reportFile, "Всего разнесено писем:", mailsSum)
-	fmt.Fprintln(reportFile, "Какие типы писем разнесены:")
+	fmt.Fprintln(reportFile, "Всего разнесено журналов:", mailsSum)
+	fmt.Fprintln(reportFile, "Какие журналы разнесены:")
 	for k, _ := range mailsTypes {
 		fmt.Fprintln(reportFile, "-", k)
 	}
@@ -84,8 +68,8 @@ func main() {
 	for i, r := range postmenList {
 		fmt.Fprintln(reportFile, "\n\t", r.Name,
 			"\nМесто в рейтинге:", i+1,
-			"\nРазнесено писем:", r.MailsSum,
-			"\nТипы разнесенных писем:")
+			"\nРазнесено журналов:", r.MailsSum,
+			"\nТипы разнесенных журналов:")
 		for _, t := range r.MailsType {
 			fmt.Fprintln(reportFile, "-", t)
 		}
