@@ -1,0 +1,16 @@
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+Report.txt
+
+.idea/
+.vscode/
+*.swp
+
+.DS_Store
+Thumbs.db
